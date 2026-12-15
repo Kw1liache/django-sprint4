@@ -28,6 +28,11 @@ class Post(BaseModel):
         help_text=('Если установить дату и время в будущем — '
                    'можно делать отложенные публикации.')
     )
+    image = models.ImageField(
+        verbose_name='Изображение',
+        upload_to='posts/%Y/%m/%d/',
+        blank=True,
+    )
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
@@ -87,6 +92,34 @@ class Location(BaseModel):
 
     def __str__(self):
         return self.name
+
+
+class Comment(models.Model):
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name='comments',
+        verbose_name='Публикация',
+    )
+    author = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='comments',
+        verbose_name='Автор',
+    )
+    text = models.TextField(verbose_name='Текст комментария')
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='Дата создания',
+    )
+
+    class Meta:
+        ordering = ('created_at', 'pk')
+        verbose_name = 'комментарий'
+        verbose_name_plural = 'Комментарии'
+
+    def __str__(self):
+        return self.text[:50]
 
 
 def get_published_posts(queryset=None):
